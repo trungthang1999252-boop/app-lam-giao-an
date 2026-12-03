@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>App Sinh Giáo Án &amp; Sổ Tay GV THLX - TT17</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png" />
+  <link rel="apple-touch-icon" href="/static/favicon.png" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    .file-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+    .badge {
+      background: rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .container { max-width: 1360px; margin: 18px auto; padding: 0 18px; display: grid; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .row-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, input[type="text"], input[type="file"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    select { min-width: 280px; font-weight: 600; }
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 15px; font-weight: 700; margin-top: 3px; }
+    .warn-box {
+      margin-top: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .ok-box {
+      margin-top: 12px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; color: #334155; position: sticky; top: 0; }
+    tr:hover td { background: #f8fafc; }
+    .scroll-table { max-height: 540px; overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; }
+    @media (max-width: 768px) {
+      header { padding: 12px 14px; }
+      header h1 { font-size: 16px; }
+      .container { margin: 12px auto; padding: 0 10px; gap: 12px; }
+      .card { padding: 12px; border-radius: 8px; }
+      .toolbar { gap: 10px; }
+      .row-flex { width: 100%; gap: 8px; }
+      select, input[type="text"], input[type="file"] {
+        min-width: 0 !important;
+        width: 100%;
+        font-size: 16px;
+        min-height: 40px;
+      }
+      button { min-height: 40px; padding: 8px 12px; }
+      .btn-sm { min-height: 34px; padding: 6px 10px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .scroll-table { max-height: 420px; }
+      table { min-width: 580px; }
+      .ok-box { flex-direction: column; align-items: stretch; }
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #1e40af;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .upload-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .upload-panel.open { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>App Tự Động Sinh Giáo Án THLX (Thông tư 17)</h1>
+    <div class="file-badges">
+      <span class="badge" id="badgeKhdt">KHDT: đang tải...</span>
+      <span class="badge" id="badgePx">Phân xe: đang tải...</span>
+      <button class="btn-secondary btn-sm" onclick="toggleUpload()">Đổi file Excel</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="toolbar">
+        <div class="row-flex">
+          <label for="hangSelect"><strong>Chọn hạng:</strong></label>
+          <select id="hangSelect" onchange="onHangChange()">
+            <option value="ALL">Tất cả hạng</option>
+            <option value="B">Hạng B (Bss + Bstd)</option>
+            <option value="Bss">Hạng B số sàn (Bss)</option>
+            <option value="Bstd">Hạng B số tự động (Bstd)</option>
+            <option value="C1">Hạng C1 (C1)</option>
+          </select>
+          <label for="courseSelect"><strong>Chọn khóa học:</strong></label>
+          <select id="courseSelect" onchange="loadCourse(this.value)"></select>
+        </div>
+        <div class="row-flex">
+          <button class="btn-primary" id="btnGenerate" onclick="generateSelected()">Xuất giáo án đã chọn (.docx)</button>
+          <button class="btn-secondary" onclick="openOutputFolder()">Mở thư mục Output</button>
+        </div>
+      </div>
+
+      <div id="uploadPanel" class="upload-panel">
+        <div>
+          <div class="muted">File KHDT (.xlsx):</div>
+          <input type="file" id="fileKhdt" accept=".xlsx" />
+        </div>
+        <div>
+          <div class="muted">File Phân xe (.xlsx):</div>
+          <input type="file" id="filePx" accept=".xlsx" />
+        </div>
+        <button class="btn-primary btn-sm" onclick="uploadExcel()">Nạp lại dữ liệu</button>
+      </div>
+
+      <div class="stats" id="courseStats"></div>
+      <div class="toolbar" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+        <div class="row-flex" style="width:100%; justify-content:space-between;">
+          <div class="row-flex">
+            <strong>Chọn nhiều khóa để xuất:</strong>
+            <button class="btn-secondary btn-sm" onclick="toggleAllCourses(true)">Chọn tất cả khóa</button>
+            <button class="btn-secondary btn-sm" onclick="toggleAllCourses(false)">Bỏ chọn khóa</button>
+          </div>
+          <button class="btn-success btn-sm" id="btnGenerateBatch" onclick="generateBatchCourses()">Xuất các khóa đã chọn (.docx)</button>
+        </div>
+        <div id="courseCheckboxes" class="row-flex" style="margin-top:6px; gap:8px;"></div>
+      </div>
+      <div class="toolbar" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+        <div class="row-flex">
+          <label for="teacherTargetInput"><strong>Chỉ làm riêng 1 Giáo viên:</strong></label>
+          <input type="text" id="teacherTargetInput" list="allTeachersList" placeholder="Nhập tên giáo viên (VD: Phan Văn Dương)..." style="min-width:270px" />
+          <datalist id="allTeachersList"></datalist>
+          <button class="btn-secondary btn-sm" onclick="selectOnlyTeacher()">Chỉ chọn GV này</button>
+          <button class="btn-success btn-sm" onclick="generateOnlyTeacher()">Xuất riêng GV này (.docx)</button>
+          <button class="btn-secondary btn-sm" onclick="searchAcrossCourses()">Tìm trên mọi khóa</button>
+        </div>
+      </div>
+      <div id="crossCourseMatches"></div>
+      <div id="courseWarnings"></div>
+      <div id="generateResult"></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="toolbar">
+          <strong>Danh sách Giáo viên &amp; Biển số xe (<span id="selectedCount">0</span> đã chọn)</strong>
+          <div class="row-flex">
+            <input type="text" id="searchInput" placeholder="Tìm tên GV / biển số..." oninput="renderTeachers()" />
+            <button class="btn-secondary btn-sm" onclick="toggleAllTeachers(true)">Chọn tất cả</button>
+            <button class="btn-secondary btn-sm" onclick="toggleAllTeachers(false)">Bỏ chọn</button>
+          </div>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px"><input type="checkbox" id="chkMaster" checked onchange="toggleAllTeachers(this.checked)" /></th>
+                <th>TT</th>
+                <th>Giáo viên</th>
+                <th>Biển số</th>
+                <th>Sĩ số</th>
+                <th>Ngày Cabin</th>
+                <th>Xe &amp; Ngày TĐ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="teacherBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <strong id="previewTitle">Xem trước lịch từng giáo án</strong>
+          <span class="muted">Ngày ký = Trước ngày bắt đầu 1 ngày</span>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr>
+                <th>GA</th>
+                <th>Tên bài</th>
+                <th>Giờ</th>
+                <th>Từ ngày – Đến ngày</th>
+                <th>Ngày ký</th>
+                <th>Biển số</th>
+              </tr>
+            </thead>
+            <tbody id="previewBody">
+              <tr><td colspan="6" class="muted">Bấm "Xem" ở một giáo viên bên trái để kiểm tra chi tiết.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentCourse = null;
+    let allCourses = [];
+    let selectedCourses = new Set();
+    let teachers = [];
+    let selectedStts = new Set();
+    let generatedMap = {};
+
+    function getFilteredCourses() {
+      const hang = document.getElementById('hangSelect').value;
+      return allCourses.filter(c => {
+        if (hang === 'ALL') return true;
+        if (hang === 'B') return c.course_type === 'Bss' || c.course_type === 'Bstd';
+        return c.course_type === hang;
+      });
+    }
+
+    function renderCourseControls(preferredCode = null) {
+      const filtered = getFilteredCourses();
+      const sel = document.getElementById('courseSelect');
+      sel.innerHTML = '';
+      filtered.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.code;
+        opt.textContent = `${c.code} (${c.course_type}) — KG ${c.khai_giang} | ${c.teacher_count} GV`;
+        sel.appendChild(opt);
+      });
+      const targetCode = (preferredCode && filtered.some(c => c.code === preferredCode))
+        ? preferredCode
+        : (filtered.length > 0 ? filtered[0].code : null);
+      if (targetCode) sel.value = targetCode;
+      selectedCourses = new Set(targetCode ? [targetCode] : []);
+      renderCourseCheckboxes();
+      return targetCode;
+    }
+
+    async function onHangChange() {
+      const targetCode = renderCourseControls();
+      if (targetCode) {
+        await loadCourse(targetCode);
+      } else {
+        currentCourse = null;
+        teachers = [];
+        selectedStts = new Set();
+        document.getElementById('courseStats').innerHTML = '';
+        document.getElementById('courseWarnings').innerHTML = '';
+        document.getElementById('teacherBody').innerHTML = '<tr><td colspan="8" class="muted">Không có khóa học nào thuộc hạng này.</td></tr>';
+        document.getElementById('previewBody').innerHTML = '<tr><td colspan="6" class="muted">Chưa có dữ liệu.</td></tr>';
+      }
+    }
+
+    async function init() {
+      const st = await fetch('/api/status').then(r => r.json());
+      document.getElementById('badgeKhdt').textContent = 'KHDT: ' + (st.khdt_file || 'Chưa có');
+      document.getElementById('badgePx').textContent = 'Phân xe: ' + (st.phan_xe_file || 'Chưa có');
+
+      const allT = await fetch('/api/teachers/all').then(r => r.json());
+      const dl = document.getElementById('allTeachersList');
+      dl.innerHTML = '';
+      (allT.teachers || []).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        dl.appendChild(opt);
+      });
+
+      const data = await fetch('/api/courses').then(r => r.json());
+      allCourses = data.courses || [];
+      const targetCode = renderCourseControls(currentCourse);
+      if (targetCode) {
+        await loadCourse(targetCode);
+      }
+    }
+
+    function renderCourseCheckboxes() {
+      const filtered = getFilteredCourses();
+      const box = document.getElementById('courseCheckboxes');
+      box.innerHTML = filtered.map(c => {
+        const chk = selectedCourses.has(c.code) ? 'checked' : '';
+        return `
+          <label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;cursor:pointer;font-size:12.5px;">
+            <input type="checkbox" ${chk} onchange="toggleCourseCode('${c.code}', this.checked)" />
+            <strong>${c.code}</strong> <span class="muted">(${c.course_type})</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCourseCode(code, checked) {
+      if (checked) selectedCourses.add(code);
+      else selectedCourses.delete(code);
+    }
+
+    function toggleAllCourses(checked) {
+      const filtered = getFilteredCourses();
+      if (checked) selectedCourses = new Set(filtered.map(c => c.code));
+      else selectedCourses.clear();
+      renderCourseCheckboxes();
+    }
+
+    async function generateBatchCourses() {
+      if (selectedCourses.size === 0) return alert('Vui lòng tick chọn ít nhất 1 khóa học.');
+      const tName = document.getElementById('teacherTargetInput').value.trim();
+      const btn = document.getElementById('btnGenerateBatch');
+      btn.disabled = true;
+      btn.textContent = 'Đang xuất nhiều khóa...';
+      try {
+        const res = await fetch('/api/generate-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_codes: Array.from(selectedCourses),
+            teacher_name: tName || null,
+          }),
+        }).then(r => r.json());
+
+        if (res.ok) {
+          document.getElementById('generateResult').innerHTML = `
+            <div class="ok-box">
+              <div>
+                <strong>Đã xuất xong ${res.count} tệp giáo án (.docx)</strong> cho ${res.courses_processed.join(', ')}
+                ${tName ? `(riêng GV: <em>${tName}</em>)` : ''} vào <code>${res.output_dir}</code>
+              </div>
+              <a href="${res.zip_url}"><button class="btn-success btn-sm">Tải tất cả (.zip)</button></a>
+            </div>
+          `;
+        } else {
+          alert(res.detail || 'Có lỗi khi xuất giáo án.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Xuất các khóa đã chọn (.docx)';
+      }
+    }
+
+    function toggleUpload() {
+      document.getElementById('uploadPanel').classList.toggle('open');
+    }
+
+    async function uploadExcel() {
+      const fd = new FormData();
+      const fk = document.getElementById('fileKhdt').files[0];
+      const fp = document.getElementById('filePx').files[0];
+      if (!fk && !fp) return alert('Hãy chọn ít nhất 1 file Excel.');
+      if (fk) fd.append('khdt_file', fk);
+      if (fp) fd.append('phan_xe_file', fp);
+      await fetch('/api/upload', { method: 'POST', body: fd });
+      await init();
+      document.getElementById('uploadPanel').classList.remove('open');
+    }
+
+    async function loadCourse(code) {
+      currentCourse = code;
+      generatedMap = {};
+      document.getElementById('generateResult').innerHTML = '';
+      const d = await fetch(`/api/course/${encodeURIComponent(code)}`).then(r => r.json());
+      teachers = d.teachers || [];
+      selectedStts = new Set(teachers.map(t => t.stt));
+
+      document.getElementById('courseStats').innerHTML = `
+        <div class="stat-box"><div class="stat-label">Khóa học / Hạng</div><div class="stat-val">${d.code} (${d.course_type})</div></div>
+        <div class="stat-box"><div class="stat-label">Khai giảng → Bế giảng</div><div class="stat-val">${d.khai_giang} → ${d.be_giang}</div></div>
+        <div class="stat-box"><div class="stat-label">Số giáo viên / xe</div><div class="stat-val">${teachers.length} GV</div></div>
+        <div class="stat-box"><div class="stat-label">Tổng số học viên</div><div class="stat-val">${teachers.reduce((s, t) => s + t.student_count, 0)} HV</div></div>
+      `;
+
+      const warnDiv = document.getElementById('courseWarnings');
+      if (d.warnings && d.warnings.length > 0) {
+        warnDiv.innerHTML = `<div class="warn-box"><strong>Lưu ý dữ liệu KHDT:</strong><br>${d.warnings.map(w => '• ' + w).join('<br>')}</div>`;
+      } else {
+        warnDiv.innerHTML = '';
+      }
+
+      renderTeachers();
+      if (teachers.length > 0) {
+        await previewTeacher(teachers[0].stt);
+      } else {
+        document.getElementById('previewBody').innerHTML = '<tr><td colspan="6" class="muted">Khóa này chưa có danh sách phân xe.</td></tr>';
+      }
+    }
+
+    function renderTeachers() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('teacherBody');
+      tbody.innerHTML = '';
+      const filtered = teachers.filter(t => !q || t.teacher.toLowerCase().includes(q) || t.plate.toLowerCase().includes(q));
+      filtered.forEach(t => {
+        const tr = document.createElement('tr');
+        const checked = selectedStts.has(t.stt) ? 'checked' : '';
+        const genItem = generatedMap[t.stt];
+        const dlBtn = genItem
+          ? `<a href="${genItem.ga}" style="margin-left:6px;font-size:12px;color:#059669;font-weight:600;">Tải GA</a>`
+            + (genItem.nb ? `<a href="${genItem.nb}" style="margin-left:6px;font-size:12px;color:#2563eb;font-weight:600;">Sổ tay GV</a>` : '')
+          : '';
+        tr.innerHTML = `
+          <td><input type="checkbox" ${checked} onchange="toggleOne(${t.stt}, this.checked)" /></td>
+          <td>${t.stt}</td>
+          <td><strong>${t.teacher}</strong>${(t.notes || []).some(n => n.includes('Ghi bù')) ? '<div class="muted" style="color:#b45309;">Có lịch trùng (Ghi bù)</div>' : ''}</td>
+          <td><span class="pill">${t.plate}</span></td>
+          <td>${t.student_count}</td>
+          <td>${t.cabin_date || '<span class="muted">TKB</span>'}</td>
+          <td>${t.auto_plate ? `${t.auto_plate}<br><span class="muted">${t.auto_dates}</span>` : '<span class="muted">-</span>'}</td>
+          <td>
+            <button class="btn-secondary btn-sm" onclick="previewTeacher(${t.stt})">Xem</button>
+            <button class="btn-primary btn-sm" onclick="generateSingleStt(${t.stt})">Xuất riêng</button>
+            ${dlBtn}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('selectedCount').textContent = selectedStts.size;
+    }
+
+    function toggleOne(stt, checked) {
+      if (checked) selectedStts.add(stt);
+      else selectedStts.delete(stt);
+      document.getElementById('selectedCount').textContent = selectedStts.size;
+    }
+
+    function toggleAllTeachers(checked) {
+      if (checked) selectedStts = new Set(teachers.map(t => t.stt));
+      else selectedStts.clear();
+      document.getElementById('chkMaster').checked = checked;
+      renderTeachers();
+    }
+
+    async function previewTeacher(stt) {
+      const d = await fetch(`/api/preview/${encodeURIComponent(currentCourse)}/${stt}`).then(r => r.json());
+      document.getElementById('previewTitle').textContent = `Xem trước: ${d.teacher} (${d.plate})`;
+      const tbody = document.getElementById('previewBody');
+      tbody.innerHTML = '';
+      d.lessons.forEach(l => {
+        const tr = document.createElement('tr');
+        if (l.makeup_note) tr.style.background = '#fffbeb';
+        tr.innerHTML = `
+          <td><strong>${String(l.ga).padStart(2, '0')}</strong></td>
+          <td>
+            ${l.title}
+            <div class="muted">${l.source}</div>
+            ${l.makeup_note ? `<div style="color:#92400e;font-size:11.5px;margin-top:2px;">⚠ ${l.makeup_note}</div>` : ''}
+          </td>
+          <td>${l.hours}h</td>
+          <td>${l.start_date} – ${l.end_date}</td>
+          <td><strong>${l.sign_date}</strong></td>
+          <td>${l.plate || '<span class="muted">-</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function foldVi(s) {
+      return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim().toLowerCase();
+    }
+
+    function findMatchingTeachersInCourse(nameQuery) {
+      const q = foldVi(nameQuery);
+      if (!q) return [];
+      const exact = teachers.filter(t => foldVi(t.teacher) === q);
+      return exact.length > 0 ? exact : teachers.filter(t => foldVi(t.teacher).includes(q));
+    }
+
+    async function selectOnlyTeacher() {
+      const q = document.getElementById('teacherTargetInput').value;
+      const matches = findMatchingTeachersInCourse(q);
+      if (matches.length === 0) {
+        return alert(`Không tìm thấy giáo viên "${q}" trong khóa ${currentCourse}. Bạn có thể bấm "Tìm trên mọi khóa" để kiểm tra.`);
+      }
+      selectedStts = new Set(matches.map(m => m.stt));
+      document.getElementById('chkMaster').checked = false;
+      document.getElementById('searchInput').value = q;
+      renderTeachers();
+      await previewTeacher(matches[0].stt);
+    }
+
+    async function generateOnlyTeacher() {
+      const q = document.getElementById('teacherTargetInput').value;
+      if (!q.trim()) return alert('Hãy nhập tên giáo viên cần làm giáo án.');
+      const matches = findMatchingTeachersInCourse(q);
+      if (matches.length === 0) {
+        return alert(`Không tìm thấy giáo viên "${q}" trong khóa ${currentCourse}. Hãy bấm "Tìm trên mọi khóa".`);
+      }
+      selectedStts = new Set(matches.map(m => m.stt));
+      document.getElementById('chkMaster').checked = false;
+      renderTeachers();
+      await previewTeacher(matches[0].stt);
+      await runGenerate(Array.from(selectedStts));
+    }
+
+    async function generateSingleStt(stt) {
+      selectedStts = new Set([stt]);
+      document.getElementById('chkMaster').checked = false;
+      renderTeachers();
+      await previewTeacher(stt);
+      await runGenerate([stt]);
+    }
+
+    async function searchAcrossCourses() {
+      const q = document.getElementById('teacherTargetInput').value.trim();
+      if (!q) return alert('Hãy nhập tên giáo viên cần tìm.');
+      const res = await fetch(`/api/teachers/search?q=${encodeURIComponent(q)}`).then(r => r.json());
+      const box = document.getElementById('crossCourseMatches');
+      const matches = res.matches || [];
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="warn-box">Không tìm thấy giáo viên "${q}" trong file phân xe ở bất kỳ khóa nào.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="warn-box" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">
+          <strong>Tìm thấy ${matches.length} lượt phân xe cho "${q}":</strong>
+          <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;">
+            ${matches.map(m => `
+              <button class="btn-secondary btn-sm" onclick="jumpAndExport('${m.course_code}', ${m.stt})">
+                ${m.course_code} (${m.course_type}) — ${m.teacher} [${m.plate}] → Xuất riêng
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function jumpAndExport(code, stt) {
+      const found = allCourses.find(c => c.code === code);
+      if (found) {
+        const curHang = document.getElementById('hangSelect').value;
+        const matchHang = curHang === 'ALL'
+          || (curHang === 'B' && (found.course_type === 'Bss' || found.course_type === 'Bstd'))
+          || curHang === found.course_type;
+        if (!matchHang) {
+          document.getElementById('hangSelect').value = found.course_type;
+        }
+        renderCourseControls(code);
+      }
+      document.getElementById('courseSelect').value = code;
+      await loadCourse(code);
+      await generateSingleStt(stt);
+    }
+
+    async function generateSelected() {
+      if (selectedStts.size === 0) return alert('Vui lòng chọn ít nhất 1 giáo viên.');
+      await runGenerate(Array.from(selectedStts));
+    }
+
+    async function runGenerate(stts) {
+      const btn = document.getElementById('btnGenerate');
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo file Word...';
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_code: currentCourse,
+            selected_stts: stts,
+          }),
+        }).then(r => r.json());
+
+        if (res.ok) {
+          generatedMap = {};
+          res.files.forEach(f => {
+            generatedMap[f.stt] = { ga: f.download_url, nb: f.notebook_download_url };
+          });
+          renderTeachers();
+          const hasNb = res.files.some(f => f.notebook_download_url);
+          document.getElementById('generateResult').innerHTML = `
+            <div class="ok-box">
+              <div><strong>Đã xuất xong ${res.count} bộ giáo án${hasNb ? ' + Sổ tay GV' : ''} (.docx)</strong> vào <code>${res.output_dir}</code></div>
+              <a href="${res.zip_url}"><button class="btn-success btn-sm">Tải toàn bộ (.zip)</button></a>
+            </div>
+          `;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Xuất giáo án đã chọn (.docx)';
+      }
+    }
+
+    async function openOutputFolder() {
+      if (!currentCourse) return;
+      const res = await fetch(`/api/open-output/${encodeURIComponent(currentCourse)}`, { method: 'POST' }).then(r => r.json());
+      if (res && res.opened === false && res.message) {
+        alert(res.message);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

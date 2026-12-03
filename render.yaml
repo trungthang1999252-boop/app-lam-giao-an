@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: app-lam-giao-an-thlx
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.server:app --host 0.0.0.0 --port $PORT
+    plan: free
+    autoDeploy: true
